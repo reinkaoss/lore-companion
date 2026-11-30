@@ -9,7 +9,8 @@ if (!window.L) {
   p.textContent = 'The map library (Leaflet) could not be loaded from unpkg.com. Check the internet connection and reload the page.';
   document.body.append(p); return;
 }
-const TILES = 'http://lotrproject.com/map/meincludes/tiles';
+// On an https site (Netlify) the tiles come through the site's own /tiles/ proxy, since LotrProject has no https.
+const TILES = location.protocol === 'https:' ? '/tiles' : 'http://lotrproject.com/map/meincludes/tiles';
 const THREE_JS = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
 const W = window.WORLD, ART = window.ART || {}, A = window.ATLAS, LORE = window.LORE, SP = window.SPRITES;
 const $ = (id) => document.getElementById(id);
@@ -896,6 +897,7 @@ async function askBooks(question) {
   let text = '', meta = null;
   try {
     const res = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: question.slice(0, 500) }), signal: ctl.signal });
+    if (res.status === 404 || res.status === 405) { text = 'Asking the books only works when the app runs on your own computer, with Ollama and your books. The map, journeys and battles all work here.'; throw new Error('no server'); }
     if (!res.ok) throw new Error(res.status);
     const reader = res.body.getReader(), dec = new TextDecoder();
     let buf = '';
@@ -909,7 +911,7 @@ async function askBooks(question) {
     }
   } catch (err) {
     if (ctl.signal.aborted) return;
-    text = text ? text + '\n\n(The answer was cut short.)' : 'The book server did not answer. Is it still running?';
+    if (!/^Asking the books only works/.test(text)) text = text ? text + '\n\n(The answer was cut short.)' : 'The book server did not answer. Is it still running?';
   }
   if (asking !== ctl) return;
   asking = null;

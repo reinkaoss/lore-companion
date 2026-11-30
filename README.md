@@ -227,8 +227,8 @@ To try a larger model on a machine with 8 GB or more of RAM:
 
 The app is built to run on your own computer. Parts of it can be hosted, with some changes:
 
-- **The map works as a static site** (for example on Netlify), since it runs entirely in the browser. Two changes are needed: the page expects its files under `/static/`, so `index.html` must sit next to a `static/` folder; and LotrProject only serves its tiles over plain http, which browsers block on an https site, so the tiles would have to be passed through the host with a rewrite rule. Ask LotrProject's permission before doing that.
-- **"Ask the books" does not work on a static host.** It needs the Python server and Ollama, which runs on your own machine. To put it online you would need a host that runs Python (such as Render, Railway or Fly.io) and either a server with enough memory to run Ollama or a hosted model with its own API key.
+- **The map works on Netlify as it is.** Connect the repository and leave the build settings empty: `netlify.toml` publishes the `static/` folder, serves its files under `/static/` as the page expects, and passes LotrProject's map tiles through the site at `/tiles/`, because LotrProject only serves them over plain http, which browsers block on an https site. Ask LotrProject's permission before making the site public.
+- **"Ask the books" does not work on a static host**; on Netlify the app says so instead of answering. It needs the Python server and Ollama, which runs on your own machine. To put it online you would need a host that runs Python (such as Render, Railway or Fly.io) and either a server with enough memory to run Ollama or a hosted model with its own API key.
 - **Never publish `books/` or `index.json`.** They contain the text of copyrighted books.
 
 ## Known limitations

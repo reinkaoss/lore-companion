@@ -1,0 +1,20 @@
+# Netlify hosts the map only (everything in static/). "Ask the books" needs server.py and Ollama,
+# so it only works when the app runs on your own computer.
+[build]
+  publish = "static"
+  command = ""
+
+# The page asks for its files under /static/ (that is where server.py serves them).
+# On Netlify they sit at the top of the site, so map one onto the other.
+[[redirects]]
+  from = "/static/*"
+  to = "/:splat"
+  status = 200
+
+# LotrProject serves its map tiles over plain http only, which browsers block on an https site.
+# Netlify fetches them and passes them on. Ask LotrProject before making the site public.
+[[redirects]]
+  from = "/tiles/*"
+  to = "http://lotrproject.com/map/meincludes/tiles/:splat"
+  status = 200
+  force = true
