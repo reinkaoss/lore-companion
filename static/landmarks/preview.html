@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>landmark preview</title>
+<style>body{margin:10px;background:#e9dfc0;font:12px system-ui;color:#2b1d0e;display:flex;flex-wrap:wrap;gap:8px}
+figure{margin:0;border:1px solid #0002}figcaption{padding:2px 6px}canvas{display:block;max-width:300px;max-height:300px;margin:auto}</style>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="core.js"></script>
+<script src="dark.js" onerror="0"></script>
+<script src="free.js" onerror="0"></script>
+<script>
+// Every model as it will appear on the map. Open with ?only=a,b to look at just those ids, and &px=900 for a close look.
+(async () => {
+  const q = new URLSearchParams(location.search), only = q.get('only'), px = +q.get('px') || 600;
+  for (const id of Object.keys(LANDMARKS.models)) {
+    if (only && !only.split(',').includes(id)) continue;
+    const f = document.createElement('figure'), cap = document.createElement('figcaption');
+    try { const c = await LANDMARKS.render(id, px); if (only) { c.style.width = c.style.height = px + 'px'; } f.append(c); cap.textContent = `${id} (size ${LANDMARKS.models[id].size})`; }
+    catch (e) { cap.textContent = `${id}: ERROR ${e.message}`; cap.style.color = 'red'; }
+    f.append(cap); document.body.append(f);
+  }
+  document.title = 'ready';
+})();
+</script>

@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><title>sprite preview</title>
+<style>body{margin:10px;background:#e9dfc0;font:11px system-ui;color:#2b1d0e}canvas{display:block}h4{margin:8px 0 2px}</style>
+<canvas id="c"></canvas>
+<script src="core.js"></script>
+<script src="people.js" onerror="0"></script>
+<script src="creatures.js" onerror="0"></script>
+<script>
+// Every sprite at map size (30px Man) and close up (96px Man), both frames, then flipped; then riders on mounts.
+// Open with ?only=a,b,c to look at just those ids.
+const only = new URLSearchParams(location.search).get('only');
+const ids = Object.keys(SPRITES.defs).filter((id) => !only || only.split(',').includes(id));
+const mounts = Object.keys(SPRITES.defs).filter((id) => SPRITES.defs[id].seat);
+const riders = ['gandalf-white', 'rohan-warrior', 'nazgul', 'orc', 'aragorn', 'frodo'].filter((id) => SPRITES.defs[id]);
+const c = document.getElementById('c'), cols = 5, cw = 300, ch = 330, pairs = mounts.flatMap((m) => riders.slice(0, 3).map((r) => [r, m]));
+const rows = Math.ceil(ids.length / cols) + Math.ceil(pairs.length / cols);
+const dpr = Math.min(2, devicePixelRatio || 1);
+c.width = cols * cw * dpr; c.height = rows * ch * dpr; c.style.width = cols * cw + 'px'; c.style.height = rows * ch + 'px';
+const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+function paint() {
+  ctx.clearRect(0, 0, c.width, c.height);
+  const cell = (i, label, fn) => {
+    const x = (i % cols) * cw, y = Math.floor(i / cols) * ch;
+    ctx.strokeStyle = '#0002'; ctx.strokeRect(x + .5, y + .5, cw - 1, ch - 1);
+    ctx.fillStyle = '#2b1d0e'; ctx.font = '12px system-ui'; ctx.fillText(label, x + 6, y + 14);
+    ctx.strokeStyle = '#0003'; ctx.beginPath(); ctx.moveTo(x + 4, y + ch - 20); ctx.lineTo(x + cw - 4, y + ch - 20); ctx.stroke();
+    fn(x, y + ch - 20);
+  };
+  ids.forEach((id, i) => cell(i, `${id}  (size ${SPRITES.defs[id].size}${SPRITES.defs[id].seat ? ', mount' : ''})`, (x, g) => {
+    SPRITES.draw(ctx, id, x + 30, g, 30, { frame: 0 }); SPRITES.draw(ctx, id, x + 30, g - 150, 30, { frame: 1, flip: true });
+    SPRITES.draw(ctx, id, x + 190, g, 96, { frame: 0 });
+  }));
+  pairs.forEach(([r, m], k) => cell(ids.length + (cols - ids.length % cols) % cols + k, `${r} on ${m}`, (x, g) => {
+    SPRITES.draw(ctx, r, x + 60, g, 30, { mount: m }); SPRITES.draw(ctx, r, x + 200, g, 80, { mount: m, flip: true });
+  }));
+}
+SPRITES.onload = () => requestAnimationFrame(paint);
+paint(); setTimeout(paint, 400); setTimeout(() => { paint(); document.title = 'ready'; }, 1500);
+</script>

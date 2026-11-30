@@ -1,0 +1,27 @@
+# Your own copies of the books, and the passage index built from them.
+# Both contain copyrighted text: never commit them.
+books/*
+!books/.gitkeep
+index.json
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets and local settings
+.env
+.env.*
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Claude Code local settings
+.claude/settings.local.json
